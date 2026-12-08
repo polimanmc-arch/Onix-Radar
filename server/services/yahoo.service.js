@@ -8,9 +8,11 @@ const { getUsSector, getUsName } = require('./nasdaq.service');
 const CHART_MEMORY_TTL_MS = Number(process.env.ONIX_CHART_MEMORY_TTL_MS) || 15 * 60_000;
 const CHART_DISK_TTL_MS = Number(process.env.ONIX_CHART_DISK_TTL_MS) || 12 * 60 * 60 * 1000;
 const chartInflight = new Map();
+const quotesInflight = new Map();
 let chartRequests = 0;
 let chartMemoryHits = 0;
 let chartDiskHits = 0;
+let chartStaleHits = 0;
 let chartNetworkHits = 0;
 let chartFailures = 0;
 let lastPruneAt = 0;
@@ -168,6 +170,14 @@ async function getChart(ticker, interval = '1wk', range = '2y') {
       } catch (_) {}
     }
 
+    // Respaldo de aula: si Yahoo limita peticiones o falla temporalmente, reutiliza el último dato en disco.
+    const staleCached = await getDiskCache('charts', cacheKey, { allowStale: true });
+    if (staleCached?.chart?.result?.[0]?.timestamp) {
+      chartStaleHits++;
+      setCache(cacheKey, staleCached, 5 * 60_000);
+      return staleCached;
+    }
+
     chartFailures++;
     throw new Error(`No se pudo obtener datos para ${ticker}`);
   })().finally(() => chartInflight.delete(cacheKey));
@@ -181,6 +191,7 @@ function getChartCacheStats() {
     requests: chartRequests,
     memoryHits: chartMemoryHits,
     diskHits: chartDiskHits,
+    staleHits: chartStaleHits,
     networkHits: chartNetworkHits,
     failures: chartFailures,
     inflight: chartInflight.size,
@@ -289,7 +300,8 @@ async function getQuotes(symbols, options = {}) {
   // Yahoo's v7/finance/quote supports up to ~200 symbols per call; we chunk
   // defensively to stay well below that. Returns a symbol-keyed object with
   // only the fields the UI needs.
-  const cleaned = (symbols || []).filter(Boolean);
+  // Ordena y deduplica los símbolos para maximizar aciertos de caché entre alumnos simultáneos.
+  const cleaned = [...new Set((symbols || []).map(s => String(s || '').trim().toUpperCase()).filter(Boolean))].sort();
   if (!cleaned.length) return {};
 
   const out = {};
@@ -309,85 +321,92 @@ async function getQuotes(symbols, options = {}) {
 
   for (let i = 0; i < cleaned.length; i += chunkSize) {
     const chunk = cleaned.slice(i, i + chunkSize);
-    const cacheKey = 'quotes2:' + chunk.join(',');
-    const cached = getCache(cacheKey + (withDetails ? ':d1' : ':d0'));
+    const fullKey = 'quotes2:' + chunk.join(',') + (withDetails ? ':d1' : ':d0');
+    const cached = getCache(fullKey);
     if (cached) { Object.assign(out, cached); continue; }
 
-    const urls = [
-      `https://query1.finance.yahoo.com/v7/finance/quote?symbols=${encodeURIComponent(chunk.join(','))}`,
-      `https://query2.finance.yahoo.com/v7/finance/quote?symbols=${encodeURIComponent(chunk.join(','))}`,
-    ];
+    let pending = quotesInflight.get(fullKey);
+    if (!pending) {
+      pending = (async () => {
+        const urls = [
+          `https://query1.finance.yahoo.com/v7/finance/quote?symbols=${encodeURIComponent(chunk.join(','))}`,
+          `https://query2.finance.yahoo.com/v7/finance/quote?symbols=${encodeURIComponent(chunk.join(','))}`,
+        ];
 
-    let fetched = await yf2.quote(chunk);
-    if (fetched && !fetched.length) fetched = null;
-    if (!fetched) for (const url of urls) {
-      try {
-        const data = await fetchJson(url, { timeoutMs: 10000 });
-        const arr = data?.quoteResponse?.result;
-        if (Array.isArray(arr)) { fetched = arr; break; }
-      } catch (_) {}
-    }
-
-    const partial = {};
-    if (fetched) {
-      for (const q of fetched) {
-        if (!q?.symbol) continue;
-        partial[q.symbol] = {
-          // Price + market
-          price:         num(q.regularMarketPrice),
-          dayChangePct:  num(q.regularMarketChangePercent),
-          dayChange:     num(q.regularMarketChange),
-          volume:        num(q.regularMarketVolume),
-          avgVolume:     num(q.averageDailyVolume3Month ?? q.averageDailyVolume10Day),
-          marketCap:     num(q.marketCap),
-          currency:      q.currency ?? null,
-          // Valuation ratios
-          peRatio:       num(q.trailingPE),
-          forwardPE:     num(q.forwardPE),
-          priceToSales:  num(q.priceToSalesTrailing12Months),
-          priceToBook:   num(q.priceToBook),
-          pegRatio:      num(q.pegRatio),
-          epsTrailing:   num(q.epsTrailingTwelveMonths),
-          // Yields / risk
-          dividendYield: num(q.dividendYield ?? q.trailingAnnualDividendYield),
-          beta:          num(q.beta),
-          // Ownership / capital structure
-          sharesOutstanding: num(q.sharesOutstanding),
-          floatShares:   num(q.floatShares),
-          shortInterestPct: rawNum(q.shortPercentOfFloat),
-          institutionalOwnershipPct: rawNum(q.heldPercentInstitutions),
-          insiderOwnershipPct: rawNum(q.heldPercentInsiders),
-          // 52-week range
-          week52High:    num(q.fiftyTwoWeekHigh),
-          week52Low:     num(q.fiftyTwoWeekLow),
-          // Classification
-          sector:        q.sector ?? null,
-          industry:      q.industry ?? null,
-          country:       q.country ?? null,
-          // Names
-          shortName:     q.shortName ?? q.longName ?? q.symbol,
-          longName:      q.longName ?? q.shortName ?? q.symbol,
-          exchange:      q.fullExchangeName ?? q.exchange ?? null,
-        };
-      }
-    }
-    if (withDetails && fetched) {
-      const detailEntries = await Promise.all(chunk.map(async (symbol) => {
-        try {
-          const details = await getQuoteDetails(symbol);
-          return [symbol, details];
-        } catch (_) {
-          return [symbol, {}];
+        let fetched = await yf2.quote(chunk);
+        if (fetched && !fetched.length) fetched = null;
+        if (!fetched) for (const url of urls) {
+          try {
+            const data = await fetchJson(url, { timeoutMs: 10000 });
+            const arr = data?.quoteResponse?.result;
+            if (Array.isArray(arr)) { fetched = arr; break; }
+          } catch (_) {}
         }
-      }));
-      for (const [symbol, details] of detailEntries) {
-        partial[symbol] = { ...(partial[symbol] || {}), ...(details || {}) };
-      }
-    }
 
-    // Cache whatever we got (including empty map) for 60s to avoid hammering
-    // Yahoo when a user refreshes quickly.
-    setCache(cacheKey + (withDetails ? ':d1' : ':d0'), partial, 60_000);
+        const partial = {};
+        if (fetched) {
+          for (const q of fetched) {
+            if (!q?.symbol) continue;
+            partial[q.symbol] = {
+              // Price + market
+              price:         num(q.regularMarketPrice),
+              dayChangePct:  num(q.regularMarketChangePercent),
+              dayChange:     num(q.regularMarketChange),
+              volume:        num(q.regularMarketVolume),
+              avgVolume:     num(q.averageDailyVolume3Month ?? q.averageDailyVolume10Day),
+              marketCap:     num(q.marketCap),
+              currency:      q.currency ?? null,
+              // Valuation ratios
+              peRatio:       num(q.trailingPE),
+              forwardPE:     num(q.forwardPE),
+              priceToSales:  num(q.priceToSalesTrailing12Months),
+              priceToBook:   num(q.priceToBook),
+              pegRatio:      num(q.pegRatio),
+              epsTrailing:   num(q.epsTrailingTwelveMonths),
+              // Yields / risk
+              dividendYield: num(q.dividendYield ?? q.trailingAnnualDividendYield),
+              beta:          num(q.beta),
+              // Ownership / capital structure
+              sharesOutstanding: num(q.sharesOutstanding),
+              floatShares:   num(q.floatShares),
+              shortInterestPct: rawNum(q.shortPercentOfFloat),
+              institutionalOwnershipPct: rawNum(q.heldPercentInstitutions),
+              insiderOwnershipPct: rawNum(q.heldPercentInsiders),
+              // 52-week range
+              week52High:    num(q.fiftyTwoWeekHigh),
+              week52Low:     num(q.fiftyTwoWeekLow),
+              // Classification
+              sector:        q.sector ?? null,
+              industry:      q.industry ?? null,
+              country:       q.country ?? null,
+              // Names
+              shortName:     q.shortName ?? q.longName ?? q.symbol,
+              longName:      q.longName ?? q.shortName ?? q.symbol,
+              exchange:      q.fullExchangeName ?? q.exchange ?? null,
+            };
+          }
+        }
+        if (withDetails && fetched) {
+          const detailEntries = await Promise.all(chunk.map(async (symbol) => {
+            try {
+              const details = await getQuoteDetails(symbol);
+              return [symbol, details];
+            } catch (_) {
+              return [symbol, {}];
+            }
+          }));
+          for (const [symbol, details] of detailEntries) {
+            partial[symbol] = { ...(partial[symbol] || {}), ...(details || {}) };
+          }
+        }
+
+        // Cache whatever we got (including empty map) for 2 minutes to shield Yahoo during classroom sessions.
+        setCache(fullKey, partial, 120_000);
+        return partial;
+      })().finally(() => quotesInflight.delete(fullKey));
+      quotesInflight.set(fullKey, pending);
+    }
+    const partial = await pending;
     Object.assign(out, partial);
   }
 

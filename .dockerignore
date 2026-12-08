@@ -1,0 +1,16 @@
+node_modules
+.git
+.gitignore
+.cache
+.pytest_cache
+__pycache__
+tests
+docs/analisis
+*.log
+.env
+.env.*
+streamlit_app.py
+streamlit_runtime.py
+requirements.txt
+packages.txt
+.streamlit

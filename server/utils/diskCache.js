@@ -12,6 +12,8 @@ const CACHE_ROOT = process.env.ONIX_DISK_CACHE_DIR
   : path.join(__dirname, '..', '..', '.cache');
 
 const MAX_PRUNE_PER_CALL = 250;
+// Retención de respaldo vencido (7 días) para servir datos en caché si Yahoo limita peticiones en clase.
+const STALE_RETENTION_MS = Number(process.env.ONIX_DISK_STALE_MS) || 7 * 24 * 60 * 60 * 1000;
 
 function fileFor(namespace, key) {
   const safeNamespace = String(namespace || 'default').replace(/[^a-z0-9_-]/gi, '_');
@@ -19,14 +21,23 @@ function fileFor(namespace, key) {
   return path.join(CACHE_ROOT, safeNamespace, hash.slice(0, 2), `${hash}.json.gz`);
 }
 
-async function getDiskCache(namespace, key) {
+async function getDiskCache(namespace, key, options = {}) {
   const file = fileFor(namespace, key);
+  const allowStale = !!options.allowStale;
   try {
     const compressed = await fs.readFile(file);
     const raw = await gunzip(compressed);
     const item = JSON.parse(raw.toString('utf8'));
-    if (!item || Date.now() > Number(item.expiresAt || 0)) {
-      fs.unlink(file).catch(() => {});
+    if (!item) return null;
+    const expiresAt = Number(item.expiresAt || 0);
+    const expired = Date.now() > expiresAt;
+    if (expired) {
+      if (allowStale && Date.now() <= expiresAt + STALE_RETENTION_MS) {
+        return item.value ?? null;
+      }
+      if (Date.now() > expiresAt + STALE_RETENTION_MS) {
+        fs.unlink(file).catch(() => {});
+      }
       return null;
     }
     return item.value ?? null;
@@ -108,7 +119,7 @@ async function pruneDiskCache(namespace) {
           const compressed = await fs.readFile(full);
           const raw = await gunzip(compressed);
           const item = JSON.parse(raw.toString('utf8'));
-          if (Date.now() > Number(item.expiresAt || 0)) {
+          if (Date.now() > Number(item.expiresAt || 0) + STALE_RETENTION_MS) {
             await fs.unlink(full);
             removed++;
           }

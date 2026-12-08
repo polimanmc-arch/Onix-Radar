@@ -471,3 +471,89 @@ test('simple mode: first visit opens the 3-step simulator, plays a game and can 
   assert.equal(window.localStorage?.getItem?.('onix_ui_mode') ?? 'pro','pro');
   await Renderer.act(async()=>tree.unmount());
 });
+
+test('INTEC LIF305 mode switches cleanly, analyzes a portfolio for Temas I-II and renders VaR and matrices',async()=>{
+  const chart=sym=>{
+    const seed=sym.split('').reduce((a,ch)=>a+ch.charCodeAt(0),0);
+    const n=60; const ts=Array.from({length:n},(_,i)=>1704067200+i*7*86400);
+    const close=Array.from({length:n},(_,i)=>Number((100*(1+0.003*i+Math.sin((i+seed)/3)*0.035)).toFixed(2)));
+    return {chart:{result:[{timestamp:ts,indicators:{quote:[{open:close,high:close,low:close,close,volume:close.map(()=>1e6)}]}}]}};
+  };
+  const fetch=async(url,opts)=>{
+    const u=String(url);
+    if(u.includes('/api/charts')&&opts?.method==='POST'){
+      const {symbols}=JSON.parse(opts.body);
+      return {ok:true,json:async()=>({ok:true,results:Object.fromEntries(symbols.map(s=>[s,chart(s)]))})};
+    }
+    if(u.includes('/api/quotes')) return {ok:true,json:async()=>({quotes:{}})};
+    return {ok:true,json:async()=>({})};
+  };
+  const {tree,window}=await mountApp({fetch,uiMode:'simple'});
+  const json=()=>JSON.stringify(tree.toJSON());
+  const text=n=>n.children.map(ch=>typeof ch==='string'?ch:text(ch)).join('');
+  const btn=label=>tree.root.findAll(n=>n.type==='button'&&text(n).includes(label))[0];
+
+  await Renderer.act(async()=>btn('INTEC LIF305').props.onClick());
+  assert.equal(window.localStorage?.getItem?.('onix_ui_mode') ?? 'intec','intec');
+  assert.equal(tree.root.findAllByProps({className:'workspace-rail'}).length,0,'no sidebar in INTEC mode');
+  assert.ok(json().includes('Laboratorio de Portafolios'));
+
+  await Renderer.act(async()=>{ await btn('Cargar datos y analizar cartera').props.onClick(); });
+  assert.equal(tree.root.findAllByProps({'aria-label':'Tema I: Retorno y riesgo'}).length,1);
+  assert.equal(tree.root.findAllByProps({'aria-label':'Tema II: Matrices y contribución al riesgo'}).length,1);
+  assert.equal(tree.root.findAllByProps({'aria-label':'Tema II: Valor en Riesgo VaR y CVaR'}).length,1);
+  assert.ok(json().includes('Ahorro por Diversificación'));
+  assert.ok(json().includes('Método 1 · Paramétrico'));
+  assert.ok(json().includes('Método 2 · Histórico'));
+  assert.ok(json().includes('Método 3 · Monte Carlo'));
+
+  // Conmutar matriz a covarianzas anualizadas y nivel de confianza a 99 %.
+  await Renderer.act(async()=>btn('Covarianza anual').props.onClick());
+  assert.equal(btn('Covarianza anual').props['aria-pressed'],true);
+  await Renderer.act(async()=>btn('99 %').props.onClick());
+  assert.equal(btn('99 %').props['aria-pressed'],true);
+
+  // Navegar al Tema III (Frontera Eficiente, Cortos y Teorema de Separación) y probar controles.
+  await Renderer.act(async()=>btn('Frontera y Tasa Cierta').props.onClick());
+  assert.equal(tree.root.findAllByProps({'aria-label':'Tema III: Frontera Eficiente y Recta CAL'}).length,1);
+  assert.equal(tree.root.findAllByProps({'aria-label':'Tema III: Simulador del Teorema de Separación'}).length,1);
+  assert.equal(tree.root.findAllByProps({'aria-label':'Tema III: Comparativa de portafolios óptimos'}).length,1);
+  assert.ok(json().includes('Teorema de Separación'));
+  assert.ok(json().includes('Mínima Varianza Global (GMV)'));
+  assert.ok(json().includes('Portafolio Tangente (Máx. Sharpe)'));
+
+  // Cambiar el simulador de separación a modo aversión al riesgo (A) y aplicar pesos óptimos a Mi Cartera.
+  await Renderer.act(async()=>btn('Por aversión al riesgo (A)').props.onClick());
+  assert.equal(btn('Por aversión al riesgo (A)').props['aria-pressed'],true);
+  await Renderer.act(async()=>btn('Usar pesos').props.onClick());
+
+  // Navegar al Tema IV (CAPM, CML, SML, Regresión Beta y Costo de Capital).
+  await Renderer.act(async()=>btn('CAPM, CML y SML').props.onClick());
+  assert.equal(tree.root.findAllByProps({'aria-label':'Tema IV: Recta del Mercado de Títulos SML'}).length,1);
+  assert.equal(tree.root.findAllByProps({'aria-label':'Tema IV: Regresión Beta y Riesgo Sistemático'}).length,1);
+  assert.equal(tree.root.findAllByProps({'aria-label':'Tema IV: Costo del Capital y CAPM'}).length,1);
+  assert.ok(json().includes('Recta del Mercado de Capitales (CML)'));
+  assert.ok(json().includes('Costo de Capital (WACC)'));
+  await Renderer.act(async()=>btn('Supuesto manual').props.onClick());
+  assert.equal(btn('Supuesto manual').props['aria-pressed'],true);
+
+  // Navegar al Tema V (Evaluación de Carteras: 5 medidas, TWRR vs MWRR y Monitoreo).
+  await Renderer.act(async()=>btn('Evaluación y Monitoreo').props.onClick());
+  assert.equal(tree.root.findAllByProps({'aria-label':'Tema V: Medidas de Evaluación Ajustada por Riesgo'}).length,1);
+  assert.equal(tree.root.findAllByProps({'aria-label':'Tema V: TWRR frente a MWRR'}).length,1);
+  assert.equal(tree.root.findAllByProps({'aria-label':'Tema V: Monitoreo en el tiempo y Casos de Estudio'}).length,1);
+  assert.ok(json().includes('5.2.4 · Medida de Modigliani (M²)'));
+  assert.ok(json().includes('5.2.5 · Tracking Error e IR'));
+  await Renderer.act(async()=>btn('Aporte antes de caída').props.onClick());
+  assert.ok(json().includes('Aporte fuerte antes de caída'));
+  await Renderer.act(async()=>btn('Guardar cartera').props.onClick());
+  assert.ok(json().includes('Cargar y actualizar'));
+
+  // Volver a Temas I–II, verificar el respaldo offline de aula y el botón Imprimir/PDF.
+  await Renderer.act(async()=>btn('Retorno, Riesgo y VaR').props.onClick());
+  assert.equal(tree.root.findAllByProps({'aria-label':'Tema II: Valor en Riesgo VaR y CVaR'}).length,1);
+  assert.ok(btn('Imprimir / Guardar PDF'));
+  await Renderer.act(async()=>btn('Datos de práctica offline').props.onClick());
+  assert.ok(json().includes('Offline Demo'));
+  await Renderer.act(async()=>tree.unmount());
+});

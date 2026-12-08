@@ -1,0 +1,21 @@
+services:
+  radar-onix:
+    build: .
+    container_name: radar-onix-intec
+    restart: unless-stopped
+    ports:
+      - "${PORT:-3000}:3000"
+    environment:
+      NODE_ENV: production
+      PORT: "3000"
+      HOST: "0.0.0.0"
+      ONIX_DISK_CACHE_DIR: /app/.cache
+      # 15 min en memoria, 12 h en disco y 7 días de respaldo vencido ante límites de Yahoo en clase
+      ONIX_CHART_MEMORY_TTL_MS: "900000"
+      ONIX_CHART_DISK_TTL_MS: "43200000"
+      ONIX_DISK_STALE_MS: "604800000"
+    volumes:
+      - onix_cache:/app/.cache
+
+volumes:
+  onix_cache:

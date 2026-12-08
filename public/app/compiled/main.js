@@ -7,7 +7,7 @@ const { useState, useCallback, useRef, useEffect, useMemo } = React;
 const { useScannerState, usePortfolioState, useBacktestState } = window.StockScannerDomainState;
 const { runScanWorkflow, runBacktestWorkflow, buildPortfolioWorkflow } = window.StockScannerCore;
 const { createScannerSortHandler, createScannerExportHandler, createPortfolioWatchlistActions } = window.StockScannerControllers;
-const { APP_TABS, UI_STYLES: S, TF_COLORS: tfColor, AppHeader, AppNotifications, AppTabNav, SelectedChartLayer, SimpleMode } = window.StockScannerUI;
+const { APP_TABS, UI_STYLES: S, TF_COLORS: tfColor, AppHeader, AppNotifications, AppTabNav, SelectedChartLayer, SimpleMode, IntecMode } = window.StockScannerUI;
 const { renderScannerTabs, renderPortfolioTab, renderBacktestTab } = window.StockScannerTabs;
 const { newFilter, newCond, newGroup } = window.StockScannerState;
 const { parsePortfolioManualTickers, savePortfolioWatchlistsToStorage, parsePortfolioCsvText, exportManualWatchlistCsv } = window.StockScannerPortfolioIO;
@@ -31,18 +31,29 @@ function App() {
     const dismissNotice = useCallback((id) => {
         setNotices(prev => prev.filter(n => n.id !== id));
     }, []);
-    // Modo de la app: "simple" (simulador en 3 pasos) o "pro" (todas las herramientas).
-    // Quien entra por primera vez ve el modo simple.
-    const [uiMode, setUiModeState] = useState(() => { try {
-        return localStorage.getItem('onix_ui_mode') === 'pro' ? 'pro' : 'simple';
-    }
-    catch {
-        return 'simple';
-    } });
-    const setUiMode = useCallback(mode => { const next = mode === 'pro' ? 'pro' : 'simple'; setUiModeState(next); try {
-        localStorage.setItem('onix_ui_mode', next);
-    }
-    catch { } }, []);
+    // Modo de la app: "simple" (simulador guiado), "intec" (académico LIF305) o "pro" (todas las herramientas).
+    // Quien entra por primera vez ve el modo simple, salvo que llegue con ?mode=intec / ?mode=pro.
+    const [uiMode, setUiModeState] = useState(() => {
+        var _a;
+        try {
+            const q = typeof window !== 'undefined' && ((_a = window.location) === null || _a === void 0 ? void 0 : _a.search) ? new URLSearchParams(window.location.search).get('mode') : null;
+            if (q === 'intec' || q === 'pro' || q === 'simple')
+                return q;
+            const saved = localStorage.getItem('onix_ui_mode');
+            return saved === 'pro' || saved === 'intec' ? saved : 'simple';
+        }
+        catch {
+            return 'simple';
+        }
+    });
+    const setUiMode = useCallback(mode => {
+        const next = mode === 'pro' ? 'pro' : mode === 'intec' ? 'intec' : 'simple';
+        setUiModeState(next);
+        try {
+            localStorage.setItem('onix_ui_mode', next);
+        }
+        catch { }
+    }, []);
     const notify = useCallback(({ type = 'info', title = '', message = '', timeout = 6500 } = {}) => {
         const cleanMessage = String(message || '').trim();
         if (!cleanMessage)
@@ -1041,13 +1052,13 @@ function App() {
         saveBacktestPreset, loadBacktestPreset, deleteBacktestPreset,
         savedStrategies, setSavedStrategies,
     };
-    return (React.createElement("div", { className: "app-root workspace-shell" + (uiMode === 'simple' ? ' simple-shell' : '') },
+    return (React.createElement("div", { className: "app-root workspace-shell" + (uiMode !== 'pro' ? ' simple-shell' : '') },
         React.createElement(SelectedChartLayer, { selectedChart: selectedChart, dataCacheRef: dataCacheRef, filters: filters, shortFilters: shortFilters, entryRules: entryRules, exitRules: exitRules, shortEntryRules: shortEntryRules, shortExitRules: shortExitRules, backtest: backtest, results: results, sectorData: sectorData, portfolio: portfolio, onClose: () => setSelectedChart(null) }),
         React.createElement(AppNotifications, { notices: notices, dismissNotice: dismissNotice }),
-        uiMode !== 'simple' && React.createElement(AppTabNav, { APP_TABS: APP_TABS, tab: tab, setTab: setTab, passN: passN, portfolio: portfolio }),
+        uiMode === 'pro' && React.createElement(AppTabNav, { APP_TABS: APP_TABS, tab: tab, setTab: setTab, passN: passN, portfolio: portfolio }),
         React.createElement("div", { className: "workspace-body" },
             React.createElement(AppHeader, { tab: tab, uiMode: uiMode, setUiMode: setUiMode }),
-            React.createElement("main", { className: "workspace-main", id: "workspace-main" }, uiMode === 'simple' ? React.createElement(SimpleMode, { notify: notify }) : React.createElement(React.Fragment, null,
+            React.createElement("main", { className: "workspace-main", id: "workspace-main" }, uiMode === 'simple' ? React.createElement(SimpleMode, { notify: notify }) : uiMode === 'intec' ? React.createElement(IntecMode, { notify: notify }) : React.createElement(React.Fragment, null,
                 renderScannerTabs(appCtx),
                 renderPortfolioTab(appCtx),
                 renderBacktestTab(appCtx))))));

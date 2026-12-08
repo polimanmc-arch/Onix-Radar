@@ -31,6 +31,10 @@
     ['StockScannerCore.runBacktestWorkflow',    window.StockScannerCore?.runBacktestWorkflow],
     ['StockScannerCore.buildPortfolioWorkflow', window.StockScannerCore?.buildPortfolioWorkflow],
     ['StockScannerCore.buildSimpleBacktestOptions', window.StockScannerCore?.buildSimpleBacktestOptions],
+    ['StockScannerCore.IntecAnalytics',         window.StockScannerCore?.IntecAnalytics],
+    ['StockScannerCore.IntecFrontier',          window.StockScannerCore?.IntecFrontier],
+    ['StockScannerCore.IntecCapm',              window.StockScannerCore?.IntecCapm],
+    ['StockScannerCore.IntecEvaluation',        window.StockScannerCore?.IntecEvaluation],
     ['StockScannerCore.runWalkForward',         window.StockScannerCore?.runWalkForward],
     ['StockScannerCore.computeTearsheet',       window.StockScannerCore?.computeTearsheet],
 

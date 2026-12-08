@@ -14,6 +14,7 @@ const files = [
   'public/app/ui/portfolioTab.js',
   'public/app/ui/backtestTab.js',
   'public/app/ui/simpleMode.js',
+  'public/app/ui/intecMode.js',
   'public/app/main.js',
 ];
 

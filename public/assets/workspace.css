@@ -668,3 +668,209 @@ label.simple-capital em{font-style:normal;font-weight:700;color:var(--text-1)}
 .simple-trades tbody tr.clickable:focus-visible{outline:2px solid var(--accent);outline-offset:-2px}
 .simple-trades h3 small{font-size:12px;font-weight:500;color:var(--text-3)}
 .simple-modal-trade span.up b{color:var(--green)}.simple-modal-trade span.down b{color:var(--red)}
+
+/* ══ Modo académico INTEC · LIF305 ═════════════════════════════════════════════ */
+.intec-mode{max-width:1160px;margin:0 auto;padding-bottom:48px}
+.intec-hero{text-align:left;padding:12px 0 18px}
+.intec-hero-top{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px;margin-bottom:10px}
+.intec-course-pill{display:inline-flex;align-items:center;gap:8px;padding:5px 14px;border-radius:999px;border:1px solid var(--border);background:var(--bg-1);font-size:12.5px;color:var(--text-2)}
+.intec-offline-pill{font-style:normal;padding:2px 8px;border-radius:999px;background:rgba(245,165,36,.18);color:var(--amber);font-size:11px;font-weight:700}
+.intec-course-pill b{padding:2px 8px;border-radius:999px;background:var(--accent);color:#fff;font-size:11.5px;letter-spacing:.03em}
+:root:not([data-theme="light"]) .intec-course-pill b{color:#101116}
+.intec-unit-nav{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin-bottom:18px}
+.intec-unit-tab{display:flex;flex-direction:column;align-items:flex-start;gap:4px;padding:13px 16px;border-radius:18px;border:1px solid var(--border);background:var(--bg-1);color:var(--text-1);text-align:left;cursor:pointer;transition:border-color .15s ease,transform .15s ease}
+.intec-unit-tab:hover{transform:translateY(-1px);border-color:var(--accent)}
+.intec-unit-tab.active{border-color:var(--accent);box-shadow:0 0 0 2px var(--accent)}
+.intec-unit-tab.soon{opacity:.78}
+.intec-unit-tab strong{font-size:14.5px;color:var(--text-0);font-weight:700}
+.intec-unit-tab em{font-style:normal;font-size:12px;color:var(--text-3)}
+.intec-unit-badge{display:inline-flex;align-items:center;gap:6px;font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.06em;color:var(--accent)}
+.intec-unit-badge small{padding:1px 7px;border-radius:999px;background:var(--bg-2);color:var(--text-3);font-size:10px;font-weight:600;text-transform:none;letter-spacing:0}
+.intec-panel-head{display:flex;flex-wrap:wrap;align-items:flex-start;justify-content:space-between;gap:12px;margin-bottom:16px}
+.intec-unit-tag{display:inline-block;margin-bottom:4px;font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.08em;color:var(--accent)}
+.intec-sub{margin:4px 0 0;font-size:13.5px;color:var(--text-2)}
+.intec-presets{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin-bottom:16px}
+.intec-preset-card{display:flex;flex-direction:column;align-items:flex-start;gap:6px;padding:14px;text-align:left;cursor:pointer}
+.intec-preset-card strong{font-size:14px;color:var(--text-0)}
+.intec-preset-card small{font-size:12px;line-height:1.4;color:var(--text-2);flex:1}
+.intec-preset-card code{font-family:var(--font-mono);font-size:11px;color:var(--accent);background:var(--bg-2);padding:3px 8px;border-radius:8px}
+.intec-controls-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-bottom:16px}
+.intec-field{display:flex;flex-direction:column;gap:6px}
+.intec-field-wide{grid-column:span 4}
+.intec-field>span{font-size:12px;font-weight:600;color:var(--text-2)}
+.intec-field>small{font-size:11.5px;color:var(--text-3)}
+.intec-field input[type="text"],.intec-field input[type="number"]{padding:10px 12px;border-radius:12px;border:1px solid var(--border);background:var(--bg-2);color:var(--text-0);font:600 14px var(--font-body);width:100%;box-sizing:border-box}
+[data-theme="light"] .intec-field input[type="text"],[data-theme="light"] .intec-field input[type="number"]{background:#fff;border-color:rgba(13,13,13,.14)}
+.intec-pill-group{display:inline-flex;flex-wrap:wrap;gap:4px;padding:3px;width:fit-content}
+.intec-pill-group button{padding:7px 11px;font-size:12.5px}
+.intec-launch-row{display:flex;flex-wrap:wrap;align-items:center;gap:14px}
+.intec-dataset-meta{font-size:13px;color:var(--text-2)}
+.intec-dataset-meta b{color:var(--text-0)}
+.intec-error{margin:12px 0 0;padding:10px 14px;border-radius:12px;border:1px solid var(--red);background:rgba(239,76,90,.1);color:var(--red);font-size:13px;font-weight:600}
+.intec-btn-ghost{padding:7px 13px;border-radius:999px;border:1px solid var(--border);background:var(--bg-2);color:var(--text-0);font:600 12.5px var(--font-body);cursor:pointer}
+.intec-btn-ghost:hover{border-color:var(--accent);color:var(--accent)}
+.intec-btn-ghost.accent{border-color:var(--accent);color:var(--accent)}
+.intec-weight-actions{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
+.intec-sum-pill{padding:5px 12px;border-radius:999px;background:var(--bg-2);font-size:12.5px;font-weight:700;color:var(--green)}
+.intec-sum-pill.warn{color:var(--amber);border:1px solid var(--amber)}
+.intec-weights-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px 18px}
+.intec-weight-row{display:grid;grid-template-columns:minmax(130px,1.1fr) 1fr 82px 86px;align-items:center;gap:10px;padding:8px 12px;border-radius:14px;background:var(--bg-2)}
+.intec-weight-label{display:flex;align-items:center;gap:8px;min-width:0}
+.intec-weight-label>div{display:flex;flex-direction:column;min-width:0}
+.intec-weight-label strong{font-size:13.5px;color:var(--text-0)}
+.intec-weight-label small{font-size:11px;color:var(--text-3);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.intec-dot{display:inline-block;width:10px;height:10px;border-radius:50%;flex:0 0 auto;margin-right:6px}
+.intec-weight-label .intec-dot{margin-right:0}
+.intec-weight-row input[type="range"]{width:100%;accent-color:var(--accent);cursor:pointer}
+.intec-weight-num{display:flex;align-items:center;gap:3px}
+.intec-weight-num input{width:62px;padding:5px 6px;border-radius:8px;border:1px solid var(--border);background:var(--bg-1);color:var(--text-0);font:700 13px var(--font-mono);text-align:right}
+.intec-weight-num span{font-size:12px;color:var(--text-2)}
+.intec-weight-amt{font:600 12.5px var(--font-mono);color:var(--text-1);text-align:right}
+.intec-formulas{display:grid;gap:6px;margin-bottom:16px;padding:12px 16px;border-radius:14px;border:1px dashed var(--accent);background:var(--bg-2);font-size:12.5px;line-height:1.5;color:var(--text-1)}
+.intec-formulas b{color:var(--text-0)}
+.intec-kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-bottom:18px}
+.intec-kpis>div{display:flex;flex-direction:column;gap:4px;padding:14px 16px;border-radius:16px;background:var(--bg-2)}
+.intec-kpis small{font-size:12px;color:var(--text-2);font-weight:600}
+.intec-kpis strong{font-family:var(--font-display);font-size:24px;font-weight:800;letter-spacing:-.02em;color:var(--text-0)}
+.intec-kpis strong.up{color:var(--green)}
+.intec-kpis strong.down{color:var(--red)}
+.intec-kpis em{font-style:normal;font-size:12px;color:var(--text-3)}
+.intec-subblock{margin-top:16px}
+.intec-subblock h3{margin:0 0 8px;font-size:15px;color:var(--text-0)}
+.intec-subblock-head{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px;margin-bottom:8px}
+.intec-chip-legend{display:flex;flex-wrap:wrap;gap:6px}
+.intec-chip-legend button{display:inline-flex;align-items:center;gap:6px;padding:4px 10px;border-radius:999px;border:1px solid var(--border);background:var(--bg-2);color:var(--text-1);font:600 12px var(--font-body);cursor:pointer}
+.intec-chip-legend button.active{border-color:var(--text-0);color:var(--text-0)}
+.intec-chip-legend button i{width:9px;height:9px;border-radius:50%}
+.intec-chart{margin:8px 0 0}
+.intec-chart svg{width:100%;height:auto;display:block}
+.intec-legend{display:flex;flex-wrap:wrap;gap:14px;margin-top:8px;font-size:12px;color:var(--text-2)}
+.intec-legend span{display:inline-flex;align-items:center;gap:6px}
+.intec-legend i{display:inline-block;width:10px;height:10px;border-radius:3px}
+.intec-table-wrap{overflow:auto;margin-top:14px;border:1px solid var(--border);border-radius:14px}
+.intec-table th,.intec-table td{padding:8px 10px;font-size:12.5px;white-space:nowrap;font-variant-numeric:tabular-nums}
+.intec-table tbody tr{cursor:pointer}
+.intec-table tr.intec-summary-row td{background:var(--bg-2);border-top:2px solid var(--border);cursor:default}
+.intec-two-col{display:grid;grid-template-columns:1.15fr 1fr;gap:20px;align-items:start}
+.intec-matrix{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums;font-size:12.5px}
+.intec-matrix th,.intec-matrix td{padding:8px 9px;text-align:center;border:1px solid var(--border)}
+.intec-matrix th{background:var(--bg-2);color:var(--text-0);font-weight:700}
+.intec-matrix td.diag{font-weight:700;color:var(--text-2)}
+.intec-note{margin:10px 0 0;font-size:12.5px;line-height:1.5;color:var(--text-2)}
+.intec-note b{color:var(--text-0)}
+.intec-rc-list{display:grid;gap:12px;margin-top:12px}
+.intec-rc-head{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:5px;font-size:12.5px}
+.intec-rc-head small{color:var(--text-2);font-variant-numeric:tabular-nums}
+.intec-rc-head b{color:var(--text-0)}
+.intec-rc-bars{display:grid;gap:4px}
+.intec-rc-track{height:7px;border-radius:999px;background:var(--bg-2);overflow:hidden}
+.intec-rc-track span{display:block;height:100%;border-radius:999px;transition:width .2s ease}
+.intec-var-controls{display:flex;flex-wrap:wrap;gap:14px 20px;align-items:flex-end;margin-bottom:16px}
+.intec-seed-field{max-width:150px}
+.intec-var-cards{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-bottom:14px}
+.intec-var-card{display:flex;flex-direction:column;gap:6px;padding:16px;border-radius:18px;background:var(--bg-2);border:1px solid var(--border)}
+.intec-var-card strong{font-family:var(--font-display);font-size:26px;font-weight:800;letter-spacing:-.02em;color:var(--red)}
+.intec-var-tag{display:inline-block;width:fit-content;padding:3px 10px;border-radius:999px;font-size:11px;font-weight:700}
+.intec-var-tag.amber{background:rgba(245,165,36,.16);color:var(--amber)}
+.intec-var-tag.red{background:rgba(239,76,90,.16);color:var(--red)}
+.intec-var-tag.accent{background:var(--accent-dim);color:var(--accent)}
+.intec-var-pct{margin:0;font-size:13px;color:var(--text-1)}
+.intec-var-es{display:flex;justify-content:space-between;align-items:center;gap:8px;padding-top:8px;margin-top:4px;border-top:1px solid var(--border);font-size:12px;color:var(--text-2)}
+.intec-var-es b{color:var(--text-0);font-variant-numeric:tabular-nums}
+.intec-var-card small{font-size:11.5px;color:var(--text-3)}
+.intec-interpretation{padding:12px 16px;border-radius:14px;background:var(--bg-2);border-left:3px solid var(--accent);font-size:13px;line-height:1.55;color:var(--text-1);margin-bottom:14px}
+.intec-interpretation b{color:var(--text-0)}
+.intec-upcoming h2{margin:6px 0 4px}
+.intec-roadmap-list{margin:14px 0 0;padding-left:20px;display:grid;gap:8px;font-size:14px;line-height:1.5;color:var(--text-1)}
+.intec-frontier-toolbar{display:flex;flex-wrap:wrap;gap:14px 20px;align-items:flex-end;margin-bottom:16px}
+.intec-rf-inline{min-width:170px;max-width:200px}
+.intec-toggle-row{display:flex;flex-wrap:wrap;gap:6px}
+.intec-toggle-chip{padding:7px 12px;border-radius:999px;border:1px solid var(--border);background:var(--bg-2);color:var(--text-2);font:600 12px var(--font-body);cursor:pointer;transition:all .15s ease}
+.intec-toggle-chip[aria-pressed="true"]{border-color:var(--accent);background:var(--accent-dim);color:var(--text-0)}
+.intec-frontier-svg svg{max-height:420px}
+.intec-sep-grid{display:grid;grid-template-columns:1.15fr 1fr;gap:22px;align-items:start}
+.intec-sep-controls{display:grid;gap:14px}
+.intec-sep-controls input[type="range"]{width:100%;accent-color:var(--accent);cursor:pointer}
+.intec-range-marks{display:flex;justify-content:space-between;font-size:11.5px;color:var(--text-3)}
+.intec-sep-kpis{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.intec-sep-kpis>div{display:flex;flex-direction:column;gap:3px;padding:12px 14px;border-radius:14px;background:var(--bg-2)}
+.intec-sep-kpis small{font-size:11.5px;color:var(--text-2);font-weight:600}
+.intec-sep-kpis strong{font-family:var(--font-display);font-size:20px;font-weight:800;color:var(--text-0)}
+.intec-sep-kpis strong.up{color:var(--green)}
+.intec-sep-kpis strong.down{color:var(--red)}
+.intec-sep-kpis em{font-style:normal;font-size:11.5px;color:var(--text-3)}
+.intec-sep-bars h3{margin:0 0 8px;font-size:14.5px;color:var(--text-0)}
+.intec-regime-tag{display:inline-block;padding:2px 8px;border-radius:999px;background:var(--bg-2);color:var(--text-2);font-size:11px;font-weight:600}
+.intec-btn-mini{padding:4px 10px;border-radius:999px;border:1px solid var(--accent);background:transparent;color:var(--accent);font:600 11.5px var(--font-body);cursor:pointer}
+.intec-btn-mini:hover{background:var(--accent);color:#fff}
+:root:not([data-theme="light"]) .intec-btn-mini:hover{color:#101116}
+.intec-cml-sml{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-top:16px}
+.intec-cml-sml>div{padding:14px 16px;border-radius:16px;background:var(--bg-2);border:1px solid var(--border);display:flex;flex-direction:column;gap:4px}
+.intec-cml-sml strong{font-size:14.5px;color:var(--text-0)}
+.intec-cml-sml p{margin:2px 0 0;font-size:12.5px;line-height:1.5;color:var(--text-2)}
+.intec-cml-sml b{color:var(--text-0)}
+.intec-stacked-bar{display:flex;height:9px;border-radius:999px;overflow:hidden;background:var(--bg-2)}
+.intec-stacked-bar span{display:block;height:100%;transition:width .2s ease}
+.intec-rc-item.port-highlight{padding:8px 10px;border-radius:12px;background:var(--bg-2);border:1px solid var(--accent)}
+.intec-status-tag{display:inline-block;padding:2px 9px;border-radius:999px;background:var(--bg-2);color:var(--text-2);font-size:11px;font-weight:700}
+.intec-status-tag.up{background:rgba(34,201,138,.16);color:var(--green)}
+.intec-status-tag.down{background:rgba(239,76,90,.16);color:var(--red)}
+.intec-select{padding:10px 12px;border-radius:12px;border:1px solid var(--border);background:var(--bg-2);color:var(--text-0);font:600 13.5px var(--font-body);width:100%}
+[data-theme="light"] .intec-select{background:#fff;border-color:rgba(13,13,13,.14)}
+.intec-mkt-ret-row{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.intec-mini-num{width:84px !important;padding:7px 10px !important}
+.intec-eval-cards{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px;margin-bottom:16px}
+.intec-eval-cards .intec-var-card{padding:14px}
+.intec-eval-cards .intec-var-card strong{font-size:21px;color:var(--text-0)}
+.intec-eval-cards .intec-var-card strong.up{color:var(--green)}
+.intec-eval-cards .intec-var-card strong.down{color:var(--red)}
+.intec-flow-builder{display:flex;flex-wrap:wrap;align-items:flex-end;gap:12px 16px;margin-top:14px;padding:14px 16px;border-radius:16px;background:var(--bg-2)}
+.intec-flow-input{display:flex;flex-direction:column;gap:5px;min-width:140px}
+.intec-flow-input span{font-size:12px;font-weight:600;color:var(--text-2)}
+.intec-flow-input input[type="number"]{padding:8px 10px;border-radius:10px;border:1px solid var(--border);background:var(--bg-1);color:var(--text-0);font:600 13.5px var(--font-mono);width:130px}
+.intec-flow-input input[type="range"]{width:160px;accent-color:var(--accent);cursor:pointer}
+.intec-flow-chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.intec-flow-chip{display:inline-flex;align-items:center;gap:8px;padding:5px 12px;border-radius:999px;background:var(--bg-2);border:1px solid var(--border);font-size:12px;color:var(--text-1)}
+.intec-flow-chip.up b{color:var(--green)}
+.intec-flow-chip.down b{color:var(--amber)}
+.intec-flow-chip button{border:none;background:transparent;color:var(--text-3);font-size:15px;line-height:1;cursor:pointer;padding:0 2px}
+.intec-flow-chip button:hover{color:var(--red)}
+.intec-cases-box{margin-top:20px;padding:16px;border-radius:18px;background:var(--bg-2);border:1px solid var(--border)}
+.intec-cases-head{display:flex;flex-wrap:wrap;align-items:flex-start;justify-content:space-between;gap:12px;margin-bottom:12px}
+.intec-cases-head h3{margin:0;font-size:15px;color:var(--text-0)}
+.intec-save-row{display:flex;flex-wrap:wrap;gap:10px}
+.intec-save-row input{flex:1 1 240px;padding:9px 12px;border-radius:12px;border:1px solid var(--border);background:var(--bg-1);color:var(--text-0);font:500 13.5px var(--font-body)}
+.intec-saved-list{display:grid;gap:8px;margin-top:12px}
+.intec-saved-item{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px;padding:10px 14px;border-radius:12px;background:var(--bg-1);border:1px solid var(--border)}
+.intec-saved-item>div:first-child{display:flex;flex-direction:column;gap:2px}
+.intec-saved-item strong{font-size:13.5px;color:var(--text-0)}
+.intec-saved-item small{font-size:11.5px;color:var(--text-3)}
+
+@media(max-width:960px){
+  .intec-unit-nav,.intec-presets,.intec-kpis,.intec-controls-grid,.intec-eval-cards{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .intec-field-wide{grid-column:span 2}
+  .intec-weights-grid,.intec-two-col,.intec-var-cards,.intec-sep-grid,.intec-cml-sml{grid-template-columns:1fr}
+}
+@media(max-width:600px){
+  .intec-unit-nav,.intec-presets,.intec-kpis,.intec-controls-grid,.intec-sep-kpis,.intec-eval-cards{grid-template-columns:1fr}
+  .intec-field-wide{grid-column:span 1}
+  .intec-weight-row{grid-template-columns:1fr 1fr;gap:8px}
+}
+
+/* ══ Modo impresión / PDF académico (entregables LIF305) ═══════════════════════ */
+@media print{
+  .workspace-header,.workspace-rail,.intec-unit-nav,.intec-presets,.intec-launch-row,
+  .intec-weight-actions,.intec-btn-ghost,.intec-btn-mini,.intec-no-print,.intec-flow-builder,
+  .intec-cases-box,.intec-toggle-row,.intec-frontier-toolbar .intec-pill-group,
+  input[type="range"]{display:none !important}
+  body{background:#fff !important;background-image:none !important;color:#111 !important}
+  .intec-mode{max-width:100% !important;padding:0 !important}
+  .simple-panel,.intec-var-card,.intec-kpis>div,.intec-sep-kpis>div,.intec-cml-sml>div,.intec-interpretation{
+    background:#fff !important;color:#111 !important;border:1px solid #d4d8e0 !important;
+    box-shadow:none !important;break-inside:avoid;page-break-inside:avoid;
+  }
+  .intec-mode h1,.intec-mode h2,.intec-mode h3,.intec-mode strong,.intec-mode b,.intec-mode th{color:#111 !important}
+  .intec-mode p,.intec-mode small,.intec-mode em,.intec-mode td{color:#333 !important}
+  .intec-table-wrap{overflow:visible !important;border-color:#d4d8e0 !important}
+  .intec-chart svg text{fill:#222 !important}
+}
